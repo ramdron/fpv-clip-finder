@@ -310,8 +310,8 @@ def text_for(clip, v):
     return ". ".join(p for p in parts if p)
 
 
-def embed(texts, model):
-    return post("/api/embed", {"model": model, "input": texts, "keep_alive": "1m"})["embeddings"]
+def embed(texts, model, keep_alive="1m"):
+    return post("/api/embed", {"model": model, "input": texts, "keep_alive": keep_alive})["embeddings"]
 
 
 def pack(v):
@@ -403,7 +403,7 @@ def cmd_search(a):
     if not n_vec:
         raise FinderError(T("esta carpeta no tiene índice todavía: corre primero «index»",
                             "this folder has no index yet: run «index» first"))
-    q = unpack(pack(embed([a.phrase], a.text_model)[0]))
+    q = unpack(pack(embed([a.phrase], a.text_model, keep_alive=0)[0]))  # free the GPU right after one search
     sql = ("SELECT vectors.vec, clips.id, clips.path, described.data, described.flags, described.frames FROM vectors "
            "JOIN clips USING(id) JOIN described USING(id) WHERE clips.missing=0 AND vectors.model=?")
     res = []
