@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 .clip-finder/
+build/
+dist/
+*.spec
+build_log.txt

@@ -116,6 +116,26 @@ class TestFinder(unittest.TestCase):
         self.assertEqual(self.search("flip in the trees")[0][1], "trip/green.mp4")
         self.assertEqual(self.run_cli("search", self.tmp, "sunset over the water", "--n", "2", "--html"), 0)
 
+    def test_folder_dragged_onto_exe(self):
+        answers = iter(["sunset over the water", ""])
+        old_start = getattr(os, "startfile", None)
+        import builtins
+        real = builtins.input
+        builtins.input = lambda *_: next(answers)
+        opened = []
+        if old_start:
+            os.startfile = lambda p: opened.append(p)
+        try:
+            self.assertEqual(self.run_cli(self.tmp), 0)
+        finally:
+            builtins.input = real
+            if old_start:
+                os.startfile = old_start
+        page = os.path.join(self.tmp, ".clip-finder", "results.html")
+        self.assertTrue(os.path.exists(page))
+        if old_start:
+            self.assertEqual(opened, [page])
+
     def test_coordinates_are_masked(self):
         self.run_cli("index", self.tmp, "--frames", "1")
         c = cf.connect(self.tmp)

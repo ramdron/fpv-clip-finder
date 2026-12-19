@@ -29,7 +29,7 @@ Tu biblioteca se guarda en una carpeta oculta `.clip-finder` dentro de la carpet
 
 ## Lo que necesitas
 
-- **Python 3.9 o más nuevo** y Pillow: `pip install pillow`
+- En Windows, el programa `clip-finder.exe` (no necesita Python). En otros sistemas, o si prefieres el código: **Python 3.9 o más nuevo** y Pillow (`pip install pillow`).
 - **ffmpeg** en el PATH (Windows: `winget install Gyan.FFmpeg`; macOS: `brew install ffmpeg`).
 - **[Ollama](https://ollama.com)** con dos modelos:
   ```
@@ -40,6 +40,16 @@ Tu biblioteca se guarda en una carpeta oculta `.clip-finder` dentro de la carpet
 - **Una tarjeta de video ayuda mucho.** Con una RTX 5060 de 8 GB tarda unos 10 segundos por clip; sin tarjeta, bastante más. Para una biblioteca grande, déjalo trabajando de noche con `--hours`.
 
 ## Cómo se usa
+
+### Forma A: el programa para Windows
+
+1. Descarga `clip-finder.exe` desde [Releases](../../releases/latest).
+2. Arrastra la carpeta de tus videos encima del programa. Describe lo que haya nuevo (la primera vez tarda) y te pregunta qué toma buscas.
+3. Escribe una frase y presiona Enter: se abre una página con los cuadros de los mejores resultados. Enter sin escribir nada para salir.
+
+El programa no está firmado (la firma es un certificado de pago). Si Windows muestra «Windows protegió su PC», haz clic en «Más información» y luego en «Ejecutar de todas formas». Si no te da confianza, usa la forma B y lee el código: es un solo archivo.
+
+### Forma B: desde la terminal (también con el .exe)
 
 ```
 python clip_finder.py index  "D:\Mis videos FPV"                     # describe todo lo nuevo
@@ -95,7 +105,7 @@ Your library is kept in a hidden `.clip-finder` folder inside the folder you ind
 
 ## Requirements
 
-- **Python 3.9 or newer** and Pillow: `pip install pillow`
+- On Windows, the `clip-finder.exe` program (no Python needed). On other systems, or if you prefer the code: **Python 3.9 or newer** and Pillow (`pip install pillow`).
 - **ffmpeg** in PATH (Windows: `winget install Gyan.FFmpeg`; macOS: `brew install ffmpeg`).
 - **[Ollama](https://ollama.com)** with two models:
   ```
@@ -106,6 +116,16 @@ Your library is kept in a hidden `.clip-finder` folder inside the folder you ind
 - **A graphics card helps a lot.** On an 8 GB RTX 5060 it takes about 10 seconds per clip; without one, much longer. For a large library, leave it running overnight with `--hours`.
 
 ## How to use it
+
+### Option A: the Windows program
+
+1. Download `clip-finder.exe` from [Releases](../../releases/latest).
+2. Drag your video folder onto the program. It describes whatever is new (the first time takes a while) and asks what shot you are looking for.
+3. Type a phrase and press Enter: a page opens with the frames of the best results. Press Enter on an empty line to quit.
+
+The program is not signed (signing needs a paid certificate). If Windows shows "Windows protected your PC", click "More info" and then "Run anyway". If you would rather not, use option B and read the code: it is a single file.
+
+### Option B: from a terminal (also works with the .exe)
 
 ```
 python clip_finder.py index  "D:\My FPV videos"                      # describe everything new

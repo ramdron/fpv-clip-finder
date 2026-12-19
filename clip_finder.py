@@ -464,6 +464,34 @@ def cmd_status(a):
         "%d files · %d described · %d to describe · %d no longer there" % (total, desc, total - desc, miss))
 
 
+def easy_mode(folder):
+    """A folder dragged onto the .exe: describe what is new, then ask for phrases until Enter."""
+    ns = argparse.Namespace(folder=folder, frames=6, hours=None, limit=None,
+                            vision_model=VISION_MODEL, text_model=TEXT_MODEL)
+    try:
+        cmd_index(ns)
+        while True:
+            try:
+                phrase = input("\n" + T("¿Qué toma buscas? (Enter para salir): ",
+                                        "What shot are you looking for? (Enter to quit): ")).strip()
+            except EOFError:
+                break
+            if not phrase:
+                break
+            ns.phrase, ns.n, ns.no_people, ns.html = phrase, 10, False, True
+            cmd_search(ns)
+            if os.name == "nt":
+                os.startfile(os.path.join(data_dir(folder), "results.html"))
+    except FinderError as e:
+        print("ERROR: " + str(e), file=sys.stderr)
+        input(T("\nPresiona Enter para cerrar.", "\nPress Enter to close."))
+        return 2
+    except KeyboardInterrupt:
+        say("\nDetenido. Lo hecho quedó guardado.", "\nStopped. Work done so far is saved.")
+        return 130
+    return 0
+
+
 def main(argv=None):
     global LANG
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -474,6 +502,15 @@ def main(argv=None):
         if k + 1 < len(argv):
             LANG = "es" if argv[k + 1].lower().startswith("es") else "en"
             del argv[k:k + 2]
+    if len(argv) == 1 and os.path.isdir(argv[0]):
+        return easy_mode(argv[0])
+    if not argv and getattr(sys, "frozen", False):
+        say("Arrastra la carpeta de tus videos encima de clip-finder.exe.\n"
+            "Para más opciones, ábrelo desde una terminal: clip-finder.exe --help",
+            "Drag your video folder onto clip-finder.exe.\n"
+            "For more options, run it from a terminal: clip-finder.exe --help")
+        input(T("\nPresiona Enter para cerrar.", "\nPress Enter to close."))
+        return 0
     ap = argparse.ArgumentParser(prog="clip_finder", description=T(
         "Busca tomas en tus propios videos describiéndolas. Todo corre en tu computadora con Ollama.",
         "Find shots in your own videos by describing them. Everything runs on your computer with Ollama."))
