@@ -37,7 +37,7 @@ import time
 import urllib.parse
 import urllib.request
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 LANG = "en"
 VISION_MODEL = "qwen3.5:9b"
@@ -93,10 +93,15 @@ def ollama_url():
     return url
 
 
+# urllib uses the proxy of the system or of HTTP_PROXY even for 127.0.0.1, and then the frames would leave this
+# computer. This opener ignores every proxy.
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def post(path, body, timeout=600):
     req = urllib.request.Request(ollama_url() + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as f:
+        with DIRECT.open(req, timeout=timeout) as f:
             return json.loads(f.read())
     except urllib.error.HTTPError as e:
         if e.code == 404:
@@ -111,7 +116,7 @@ def post(path, body, timeout=600):
 def unload_models():
     """Free RAM and GPU when a batch ends."""
     try:
-        with urllib.request.urlopen(ollama_url() + "/api/ps", timeout=5) as f:
+        with DIRECT.open(ollama_url() + "/api/ps", timeout=5) as f:
             loaded = [m["name"] for m in json.loads(f.read()).get("models", [])]
         for m in loaded:
             post("/api/generate", {"model": m, "keep_alive": 0}, timeout=30)

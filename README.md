@@ -23,7 +23,7 @@ Tu biblioteca se guarda en una carpeta oculta `.clip-finder` dentro de la carpet
 
 ## Privacidad
 
-- **Nada sale de tu computadora.** El programa solo acepta un Ollama en `127.0.0.1`; si apuntas a otra máquina, se niega.
+- **Nada sale de tu computadora.** El programa solo acepta un Ollama en `127.0.0.1`; si apuntas a otra máquina, se niega. Tampoco usa el proxy de tu sistema: habla directo con Ollama.
 - Si el modelo lee coordenadas en la imagen (por ejemplo en el OSD), **las tapa** antes de guardar: en la base queda `[coord]`.
 - Tus videos no se modifican ni se copian.
 
@@ -99,7 +99,7 @@ Your library is kept in a hidden `.clip-finder` folder inside the folder you ind
 
 ## Privacy
 
-- **Nothing leaves your computer.** The program only accepts an Ollama at `127.0.0.1`; pointed at another machine, it refuses.
+- **Nothing leaves your computer.** The program only accepts an Ollama at `127.0.0.1`; pointed at another machine, it refuses. It does not use your system's proxy either: it talks to Ollama directly.
 - If the model reads coordinates in the image (for example in the OSD), they are **masked** before saving: the database stores `[coord]`.
 - Your videos are never modified or copied.
 

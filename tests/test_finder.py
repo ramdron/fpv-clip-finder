@@ -183,6 +183,57 @@ class TestFinder(unittest.TestCase):
         c.close()
 
 
+class FakeProxy(http.server.BaseHTTPRequestHandler):
+    """Counts every request that would have left through the proxy."""
+    calls = []
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        FakeProxy.calls.append(self.path)
+        n = int(self.headers.get("Content-Length") or 0)
+        self.rfile.read(n)
+        self.send_response(502)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    do_POST = do_CONNECT = do_GET
+
+
+class TestProxy(TestFinder):
+    """The whole suite again, with a proxy configured: no request may go through it."""
+    NAMES = ("http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "no_proxy", "NO_PROXY")
+
+    def setUp(self):
+        super().setUp()
+        self.old = {k: os.environ.pop(k) for k in self.NAMES if k in os.environ}
+        self.proxy = http.server.HTTPServer(("127.0.0.1", 0), FakeProxy)
+        threading.Thread(target=self.proxy.serve_forever, daemon=True).start()
+        url = "http://127.0.0.1:%d" % self.proxy.server_port
+        for k in ("http_proxy", "https_proxy", "all_proxy"):
+            os.environ[k] = url
+        FakeProxy.calls.clear()
+
+    def tearDown(self):
+        self.proxy.shutdown()
+        self.proxy.server_close()
+        for k in self.NAMES:
+            os.environ.pop(k, None)
+        os.environ.update(self.old)
+        super().tearDown()
+        self.assertEqual(FakeProxy.calls, [])
+
+    def test_the_fake_proxy_really_catches_requests(self):
+        import urllib.error
+        import urllib.request
+        with self.assertRaises(urllib.error.HTTPError):  # a plain request does go through it
+            urllib.request.urlopen(os.environ["CLIP_FINDER_OLLAMA"] + "/api/ps", timeout=5)
+        self.assertEqual(len(FakeProxy.calls), 1)
+        FakeProxy.calls.clear()
+        cf.unload_models()
+
+
 class TestPrivacy(unittest.TestCase):
     def test_remote_ollama_is_refused(self):
         os.environ["CLIP_FINDER_OLLAMA"] = "http://example.com:11434"
