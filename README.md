@@ -83,6 +83,8 @@ Las pruebas usan un Ollama falso dentro del mismo programa: no necesitan modelos
 
 MIT. © 2026 Ramón Ramírez Calderón (RamDron). Ver [LICENSE](LICENSE).
 
+El `.exe` incluye Python, Pillow, OpenSSL y otras bibliotecas; sus licencias están en [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) y con `clip-finder.exe --licenses`. No incluye ffmpeg, Ollama ni modelos de IA.
+
 ---
 
 # English
@@ -158,3 +160,5 @@ The tests use a fake Ollama inside the test itself: no models or graphics card n
 ## License
 
 MIT. © 2026 Ramón Ramírez Calderón (RamDron). See [LICENSE](LICENSE).
+
+The `.exe` includes Python, Pillow, OpenSSL and other libraries; their licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) and with `clip-finder.exe --licenses`. It does not include ffmpeg, Ollama or AI models.

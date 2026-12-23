@@ -5,4 +5,5 @@ __pycache__/
 build/
 dist/
 *.spec
+!clip-finder.spec
 build_log.txt

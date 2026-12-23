@@ -497,6 +497,13 @@ def easy_mode(folder):
     return 0
 
 
+def print_licenses():
+    here = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    for name in ("LICENSE", "THIRD_PARTY_NOTICES.txt"):
+        with open(os.path.join(here, name), encoding="utf-8") as f:
+            print(f.read())
+
+
 def main(argv=None):
     global LANG
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -520,6 +527,11 @@ def main(argv=None):
         "Busca tomas en tus propios videos describiéndolas. Todo corre en tu computadora con Ollama.",
         "Find shots in your own videos by describing them. Everything runs on your computer with Ollama."))
     ap.add_argument("--version", action="version", version=__version__)
+    ap.add_argument("--licenses", action="store_true",
+                    help=T("licencias de lo que trae el .exe", "licenses of the software inside the .exe"))
+    if argv[:1] == ["--licenses"]:
+        print_licenses()
+        return 0
     ap.add_argument("--vision-model", default=VISION_MODEL)
     ap.add_argument("--text-model", default=TEXT_MODEL)
     sp = ap.add_subparsers(dest="cmd", required=True)

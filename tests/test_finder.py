@@ -1,7 +1,9 @@
 """Tests for clip_finder with a fake Ollama on 127.0.0.1 (no model or GPU needed).
 Run: python -m unittest discover -s tests   (needs ffmpeg in PATH and Pillow)"""
+import contextlib
 import hashlib
 import http.server
+import io
 import json
 import math
 import os
@@ -235,6 +237,14 @@ class TestProxy(TestFinder):
 
 
 class TestPrivacy(unittest.TestCase):
+    def test_licenses(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cf.main(["--licenses"]), 0)
+        for name in ("Pillow", "Python", "OpenSSL", "Apache License", "SQLite", "PyInstaller", "Expat", "libmpdec", "mimalloc", "HACL",
+                     "UNICODE LICENSE", "bzip2", "Mersenne"):
+            self.assertIn(name, out.getvalue())
+
     def test_remote_ollama_is_refused(self):
         os.environ["CLIP_FINDER_OLLAMA"] = "http://example.com:11434"
         try:
